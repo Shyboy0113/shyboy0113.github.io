@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>오늘의 선물</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap" id="main"></main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  const main = document.getElementById("main");
+  const key = new URLSearchParams(location.search).get("k");
+  const day = DAYS.find(d => d.key === key);
+  const back = '<a class="back" href="./">← 캘린더로 돌아가기</a>';
+
+  if (!day) {
+    main.innerHTML = '<div class="locked-view"><div class="big">🎄</div><h1>선물을 찾을 수 없어요</h1>' +
+      '<p class="sub">QR코드를 다시 찍어볼래요?</p>' + back + '</div>';
+  } else if (!isOpen(day)) {
+    const ymd = dayDate(day), left = daysUntil(ymd);
+    main.innerHTML = '<div class="locked-view"><div class="big">🔒</div>' +
+      '<p class="eyebrow">' + day.day + '일차 · ' + prettyDate(ymd) + '</p>' +
+      '<div class="dday">D-' + left + '</div>' +
+      '<p class="sub">아직 열 수 없어요. 조금만 기다려줘요!</p>' + back + '</div>';
+  } else {
+    const ymd = dayDate(day);
+    document.title = day.title || "오늘의 선물";
+    main.innerHTML = '<div class="gift"><p class="eyebrow">' + day.day + '일차 · ' + prettyDate(ymd) + '</p>' +
+      '<div class="box-anim" id="box" role="button" tabindex="0" aria-label="선물 열기">🎁</div>' +
+      '<p class="tap-hint">상자를 눌러서 열어봐요</p></div>';
+    const reveal = () => {
+      markOpened(day);
+      let html = '<article class="card"><p class="day-label">' + day.day + '일차 · ' + prettyDate(ymd) + '</p>' +
+        '<h2>' + escapeHtml(day.title || "") + '</h2>' +
+        '<div class="msg">' + escapeHtml((day.message || "").trim()) + '</div>';
+      if (day.photo) html += '<img src="' + escapeHtml(day.photo) + '" alt="" loading="lazy">';
+      if (day.coupon) html += '<div class="coupon"><div class="label">COUPON</div><div class="text">' + escapeHtml(day.coupon) + '</div></div>';
+      html += '<p class="sign">' + escapeHtml(CONFIG.fromName) + '</p></article>';
+      main.innerHTML = html + '<div style="text-align:center">' + back + '</div>';
+      window.scrollTo(0, 0);
+    };
+    const box = document.getElementById("box");
+    box.addEventListener("click", reveal);
+    box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") reveal(); });
+  }
+  letItSnow(18);
+</script>
+</body>
+</html>

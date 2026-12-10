@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR코드 인쇄 도구</title>
+<style>
+  body { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; margin: 0; background: #f4efe8; color: #3b2a26; }
+  .panel { max-width: 860px; margin: 0 auto; padding: 24px 18px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  p { margin: 6px 0; color: #6b5a52; }
+  .row { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+  input { flex: 1; min-width: 260px; padding: 10px 12px; font-size: 15px; border: 1px solid #ccb; border-radius: 8px; }
+  button { padding: 10px 16px; font-size: 15px; border: 0; border-radius: 8px; background: #b8323a; color: #fff; cursor: pointer; }
+  button.alt { background: #2f5d4a; }
+  .err { color: #b8323a; font-weight: 700; }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 860px; margin: 0 auto 40px; padding: 0 18px; }
+  .qr-card { background: #fff; border: 1px dashed #c9b3a6; border-radius: 10px; padding: 12px 8px 10px; text-align: center; break-inside: avoid; }
+  .qr-card .t { font-weight: 700; font-size: 17px; color: #8e2129; }
+  .qr-card .d { font-size: 13px; color: #6b5a52; }
+  .qr-card canvas { width: 100%; max-width: 180px; height: auto; display: block; margin: 6px auto; image-rendering: pixelated; }
+  .qr-card a { font-size: 11px; color: #999; word-break: break-all; }
+  .qr-card .dl { font-size: 12px; padding: 4px 10px; margin-top: 4px; background: #2f5d4a; }
+  @media print {
+    body { background: #fff; }
+    .panel, .dl, .qr-card a { display: none !important; }
+    .sheet { padding: 0; gap: 6mm; }
+    .qr-card { border-color: #bbb; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>🎁 QR코드 인쇄 도구</h1>
+  <p>깃허브 페이지스에 올린 사이트 주소를 넣고 [QR 만들기]를 누르세요.</p>
+  <p>예: <code>https://내아이디.github.io/advent/</code></p>
+  <div class="row">
+    <input id="base" placeholder="https://아이디.github.io/저장소이름/" autocomplete="off">
+    <button id="go">QR 만들기</button>
+    <button class="alt" onclick="window.print()">인쇄하기</button>
+  </div>
+  <p id="msg"></p>
+  <p>※ 같은 폴더 구조(site 폴더의 data.js)를 읽어요. 사이트 파일과 함께 두고 열어주세요. 이 도구는 인터넷에 올리지 마세요.</p>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="../site/data.js"></script>
+<script src="../site/app.js"></script>
+<script src="qrcode.js"></script>
+<script>
+  const base = document.getElementById("base");
+  const msg = document.getElementById("msg");
+  base.value = localStorage.getItem("advent-base") || "";
+  function draw(url, canvas) {
+    const qr = qrcode(0, "M");
+    qr.addData(url); qr.make();
+    const n = qr.getModuleCount(), cell = 10, margin = 4 * cell, size = n * cell + margin * 2;
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c)) ctx.fillRect(margin + c * cell, margin + r * cell, cell, cell);
+  }
+  function build() {
+    let b = base.value.trim();
+    if (!/^https?:\/\//.test(b)) { msg.innerHTML = '<span class="err">주소는 https:// 로 시작해야 해요.</span>'; return; }
+    b = b.replace(/index\.html$/, "");
+    if (!b.endsWith("/")) b += "/";
+    localStorage.setItem("advent-base", b);
+    const sheet = document.getElementById("sheet");
+    sheet.innerHTML = "";
+    DAYS.forEach(day => {
+      const url = b + dayUrl(day);
+      const card = document.createElement("div");
+      card.className = "qr-card";
+      card.innerHTML = '<div class="t">Day ' + day.day + '</div><div class="d">' + prettyDate(dayDate(day)) + '</div>';
+      const cv = document.createElement("canvas");
+      draw(url, cv);
+      card.appendChild(cv);
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.textContent = url;
+      const btn = document.createElement("button"); btn.className = "dl"; btn.textContent = "PNG 저장";
+      btn.onclick = () => { const l = document.createElement("a"); l.download = "day" + String(day.day).padStart(2, "0") + ".png"; l.href = cv.toDataURL("image/png"); l.click(); };
+      card.append(a, document.createElement("br"), btn);
+      sheet.appendChild(card);
+    });
+    msg.textContent = "14개 완성! 링크를 눌러 열리는지 확인한 뒤 인쇄하세요. (A4 한 장에 12개, 두 장으로 나와요)";
+  }
+  document.getElementById("go").onclick = build;
+  base.addEventListener("keydown", e => { if (e.key === "Enter") build(); });
+  if (base.value) build();
+</script>
+</body>
+</html>

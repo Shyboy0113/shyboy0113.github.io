@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Advent Calendar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow" id="to"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+  </header>
+  <nav class="grid" id="grid" aria-label="날짜별 선물"></nav>
+  <div class="legend"><span>🔒 아직 잠김</span><span>✨ 오늘의 선물</span><span>💌 이미 열어봄</span></div>
+  <footer id="from"></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  document.getElementById("title").textContent = CONFIG.title;
+  document.getElementById("subtitle").textContent = CONFIG.subtitle;
+  document.getElementById("to").textContent = CONFIG.toName;
+  document.getElementById("from").textContent = CONFIG.fromName;
+  document.title = CONFIG.title;
+
+  const grid = document.getElementById("grid");
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+  DAYS.forEach(day => {
+    const ymd = dayDate(day), left = daysUntil(ymd), open = isOpen(day);
+    const [, m, d] = ymd.split("-").map(Number);
+    const el = document.createElement(open ? "a" : "button");
+    el.className = "door";
+    if (!open) el.classList.add("locked");
+    else if (wasOpened(day)) el.classList.add("opened");
+    if (left === 0) el.classList.add("today");
+    el.innerHTML = '<span class="icon">' + (!open ? "🔒" : wasOpened(day) ? "💌" : left === 0 ? "✨" : "🎁") + '</span>' +
+      '<span class="num">' + day.day + '</span><span class="date">' + m + "/" + d + "</span>";
+    if (open) el.href = dayUrl(day);
+    else el.addEventListener("click", () => showToast(left === 1 ? "내일 열 수 있어요 🤫" : left + "일 뒤에 열 수 있어요 🤫"));
+    el.setAttribute("aria-label", day.day + "일차, " + prettyDate(ymd) + (open ? "" : ", 잠김"));
+    grid.appendChild(el);
+  });
+  letItSnow();
+</script>
+</body>
+</html>
