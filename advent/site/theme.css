@@ -1,0 +1,41 @@
+/* E. 트리 캘린더: 오너먼트 14개가 트리 모양으로 */
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Gowun+Batang:wght@700&display=swap');
+:root{--red:#c62a35;--red-dark:#a01d27;--green:#1e6b45;--gold:#f0c35a;--ink:#2a1d18;--muted:#bfcfc2}
+body{background:radial-gradient(circle at 50% 30%,#1c4a35 0,#0a1f16 75%);color:#f3ecd9}
+.eyebrow{color:var(--gold)}
+h1{font-family:"Mountains of Christmas","Gowun Batang",serif;color:#fff;text-shadow:0 0 16px rgba(240,195,90,.5)}
+.sub{color:#bfcfc2}
+.grid{grid-template-columns:repeat(10,1fr);gap:10px 4px;position:relative;padding:54px 0 70px;margin-top:6px}
+.grid::before{content:"⭐";position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:46px;filter:drop-shadow(0 0 12px rgba(240,195,90,.9))}
+.grid::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:54px;height:58px;background:linear-gradient(90deg,#5a3720,#7b4b2a,#5a3720);border-radius:4px}
+.door{grid-column:span 2;aspect-ratio:1;border-radius:50%;box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),inset 6px 6px 12px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.45)}
+.door::after{display:none}
+.door::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:9px;background:linear-gradient(#f6dc8b,#b8892c);border-radius:3px 3px 1px 1px}
+.door:nth-child(1){grid-column:5/span 2}
+.door:nth-child(2){grid-column:4/span 2}.door:nth-child(3){grid-column:6/span 2}
+.door:nth-child(4){grid-column:3/span 2}.door:nth-child(5){grid-column:5/span 2}.door:nth-child(6){grid-column:7/span 2}
+.door:nth-child(7){grid-column:2/span 2}.door:nth-child(8){grid-column:4/span 2}.door:nth-child(9){grid-column:6/span 2}.door:nth-child(10){grid-column:8/span 2}
+.door:nth-child(11){grid-column:2/span 2}.door:nth-child(12){grid-column:4/span 2}.door:nth-child(13){grid-column:6/span 2}.door:nth-child(14){grid-column:8/span 2}
+.door:nth-child(4n+1){background:radial-gradient(circle at 35% 30%,#ff6b74,#b51c28)!important}
+.door:nth-child(4n+2){background:radial-gradient(circle at 35% 30%,#ffe7a3,#c9922b)!important;color:#5a3a10}
+.door:nth-child(4n+3){background:radial-gradient(circle at 35% 30%,#7fd1a2,#1e6b45)!important}
+.door:nth-child(4n){background:radial-gradient(circle at 35% 30%,#ffffff,#a9b6c4)!important;color:#2a3a4a}
+.door .num{font-size:22px}.door .date{font-size:10px;margin-top:2px}
+.door .icon{top:-2px;right:-2px;font-size:12px}
+.door.locked{filter:saturate(.55) brightness(.75);opacity:1}
+.door.today{outline:none;animation:twinkle 1.4s ease-in-out infinite}
+@keyframes twinkle{50%{box-shadow:0 0 0 6px rgba(240,195,90,.35),0 0 24px rgba(240,195,90,.8)}}
+.door.opened{border:0;color:#fff}
+.legend,footer{color:#bfcfc2}
+.card{background:#fffaf0;border-top:0;border:4px solid var(--gold);border-radius:22px;position:relative}
+.card::before{content:"🎄";position:absolute;top:-22px;right:18px;font-size:36px}
+.card h2{color:var(--red-dark)}.card .day-label{color:var(--green)}
+.coupon{border-color:var(--red);background:repeating-linear-gradient(-45deg,#fff 0 10px,#fde8ea 10px 20px)}
+.coupon .label{color:var(--red)}
+.back{color:var(--gold)}
+.tap-hint,.locked-view .sub{color:#bfcfc2}
+.locked-view .dday{color:var(--gold)}
+.snow span{color:#fff}
+.card,.card .msg{color:var(--ink)}.sign{color:#8a776f}
+.door.opened:nth-child(4n){color:#2a3a4a}.door.opened:nth-child(4n+2){color:#5a3a10}
+.door .num,.door .date{text-shadow:0 1px 2px rgba(0,0,0,.25)}
