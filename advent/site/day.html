@@ -39,15 +39,45 @@
       let html = '<article class="card"><p class="day-label">' + day.day + '일차 · ' + prettyDate(ymd) + '</p>' +
         '<h2>' + escapeHtml(day.title || "") + '</h2>' +
         '<div class="msg">' + escapeHtml((day.message || "").trim()) + '</div>';
-      if (day.photo) html += '<img src="' + escapeHtml(day.photo) + '" alt="" loading="lazy">';
-      if (day.coupon) html += '<div class="coupon"><div class="label">COUPON</div><div class="text">' + escapeHtml(day.coupon) + '</div></div>';
+      [].concat(day.photo || []).forEach(src => { if (src) html += '<img src="' + escapeHtml(src) + '" alt="" loading="lazy">'; });
+      if (day.caption) html += '<p class="caption">' + escapeHtml(day.caption) + '</p>';
+      if (day.coupon) html += '<div class="coupon"><div class="label">COUPON</div><div class="text">' + escapeHtml(day.coupon) + '</div>' + (day.couponNote ? '<div class="cnote">' + escapeHtml(day.couponNote) + '</div>' : '') + '</div>';
+      if (day.secret) html += '<div class="secret" id="secret"><p class="secret-hint">🔒 ' + escapeHtml(day.secretHint || "비밀번호를 넣으면 진짜 교환권이 나와요") + '</p>' +
+        '<form id="secretForm"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호">' +
+        '<button type="submit">열기</button></form><p class="secret-msg" id="secretMsg" role="status"></p></div>';
       html += '<p class="sign">' + escapeHtml(CONFIG.fromName) + '</p></article>';
       main.innerHTML = html + '<div style="text-align:center">' + back + '</div>';
       window.scrollTo(0, 0);
+      if (day.secret) setupSecret(day.secret);
     };
     const box = document.getElementById("box");
     box.addEventListener("click", reveal);
     box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") reveal(); });
+  }
+  function b64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+  function setupSecret(url) {
+    const form = document.getElementById("secretForm"), msg = document.getElementById("secretMsg");
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const pin = document.getElementById("pin").value.trim();
+      if (!pin) return;
+      msg.textContent = "여는 중...";
+      try {
+        const box = await (await fetch(url, { cache: "no-store" })).json();
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(box.salt), iterations: box.iter },
+          base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct));
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(new Blob([pt], { type: box.type }));
+        img.alt = "교환권"; img.className = "secret-img";
+        const wrap = document.getElementById("secret");
+        wrap.innerHTML = '<p class="secret-hint">🎉 매장에서 이 화면을 보여주면 돼요</p>';
+        wrap.appendChild(img);
+      } catch (err) {
+        msg.textContent = (err && err.name === "OperationError") ? "비밀번호가 달라요. 다시 해볼래?" : "열지 못했어요. 인터넷 연결을 확인해 줘.";
+      }
+    });
   }
   letItSnow(18);
 </script>
